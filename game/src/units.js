@@ -31,46 +31,94 @@ export class Unit {
     ctx.fillStyle = 'rgba(0,0,0,0.4)';
     ctx.beginPath(); ctx.ellipse(0, s/3, s/3, s/6, 0, 0, Math.PI*2); ctx.fill();
 
-    const base = this.team === 0 ? CONFIG.PALETTE.warden : CONFIG.PALETTE.husk;
-    const acc = this.team === 0 ? CONFIG.PALETTE.wardenAccent : CONFIG.PALETTE.huskAccent;
+    const isWardens = this.team === 0;
+    const baseColor = isWardens ? '#2dd4bf' : '#f43f5e';
+    const darkColor = isWardens ? '#0f766e' : '#991b1b';
 
-    // Silhouette
-    ctx.fillStyle = base;
-    ctx.strokeStyle = acc;
+    // Hooded figure silhouette
+    ctx.fillStyle = darkColor;
+    ctx.beginPath();
+    ctx.moveTo(0, s/3);
+    ctx.lineTo(-s/3, s/3);
+    ctx.lineTo(-s/4, -s/6);
+    ctx.lineTo(0, -s/3 - 4);
+    ctx.lineTo(s/4, -s/6);
+    ctx.lineTo(s/3, s/3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner cloak robe
+    ctx.fillStyle = baseColor;
+    ctx.beginPath();
+    ctx.moveTo(0, s/3 - 2);
+    ctx.lineTo(-s/4 + 2, s/3 - 2);
+    ctx.lineTo(-s/6, -s/6 + 4);
+    ctx.lineTo(s/6, -s/6 + 4);
+    ctx.lineTo(s/4 - 2, s/3 - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Head circle / hood
+    ctx.fillStyle = baseColor;
+    ctx.beginPath();
+    ctx.arc(0, -s/6, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Face shadow
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0, -s/6, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Class weapon & gear
+    ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (['knight', 'brute'].includes(this.type)) {
-      ctx.moveTo(-s/4, s/3); ctx.lineTo(-s/4, -s/6); ctx.lineTo(0, -s/2); ctx.lineTo(s/4, -s/6); ctx.lineTo(s/4, s/3);
-    } else if (['archer', 'spitter'].includes(this.type)) {
-      ctx.moveTo(-s/5, s/3); ctx.lineTo(-s/6, -s/5); ctx.lineTo(0, -s/2); ctx.lineTo(s/6, -s/5); ctx.lineTo(s/5, s/3);
-    } else {
-      ctx.moveTo(-s/4, s/3); ctx.lineTo(0, -s/2); ctx.lineTo(s/4, s/3);
+    if (this.type === 'knight') {
+      // Sword
+      ctx.beginPath(); ctx.moveTo(s/4, -s/3); ctx.lineTo(s/4, s/4); ctx.stroke();
+      // Shield
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-s/3, -s/6, 6, 12);
+    } else if (this.type === 'archer' || this.type === 'spitter') {
+      // Bow arc
+      ctx.beginPath(); ctx.arc(-s/4, 0, 10, -Math.PI/2, Math.PI/2); ctx.stroke();
+    } else if (this.type === 'mage' || this.type === 'stormcaller') {
+      // Staff with glowing orb
+      ctx.beginPath(); ctx.moveTo(s/3, -s/2); ctx.lineTo(s/3, s/3); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(s/3, -s/2, 4, 0, Math.PI*2); ctx.fill();
+    } else if (this.type === 'cleric') {
+      // Lantern box with glow
+      ctx.fillStyle = '#facc15'; ctx.fillRect(s/4 - 4, -s/6, 8, 10);
+    } else if (this.type === 'brute') {
+      // Horns
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath();
+      ctx.moveTo(-s/4, -s/3); ctx.lineTo(-s/3 - 4, -s/2 - 4); ctx.lineTo(-s/6, -s/3);
+      ctx.moveTo(s/4, -s/3); ctx.lineTo(s/3 + 4, -s/2 - 4); ctx.lineTo(s/6, -s/3);
+      ctx.fill();
     }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Distinct gear
-    ctx.strokeStyle = acc; ctx.lineWidth = 2;
-    ctx.beginPath();
-    if (this.type === 'knight') { ctx.rect(-s/3, -s/6, s/6, s/3); ctx.moveTo(s/4, 0); ctx.lineTo(s/2, -s/2); }
-    else if (this.type === 'archer') { ctx.arc(-s/4, 0, s/4, -Math.PI/2, Math.PI/2); }
-    else if (this.type === 'mage') { ctx.moveTo(s/4, s/3); ctx.lineTo(s/4, -s/2); ctx.moveTo(s/4, -s/2); ctx.arc(s/4, -s/2, 5, 0, Math.PI*2); }
-    else if (this.type === 'cleric') { ctx.rect(s/6, -s/4, s/5, s/4); }
-    ctx.stroke();
-
-    // Badge
+    // Badge letter
     ctx.fillStyle = '#fff';
-    ctx.font = 'bold 14px system-ui';
+    ctx.font = 'bold 11px system-ui';
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.fillText(this.badge, 0, s/6);
 
-    // HP Bar
+    // HP Bar above unit
     ctx.globalAlpha = 1;
-    const bw = s*0.7, bh = 6;
-    ctx.fillStyle = '#000'; ctx.fillRect(-bw/2, -s/2 - 10, bw, bh);
-    ctx.fillStyle = this.team === 0 ? '#4ade80' : '#f87171';
-    ctx.fillRect(-bw/2, -s/2 - 10, bw * (this.hp / this.maxHp), bh);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui';
-    ctx.fillText(Math.ceil(this.hp), 0, -s/2 - 14);
+    const bw = s * 0.8;
+    const bh = 5;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+    ctx.fillRect(-bw/2, -s/2 - 12, bw, bh);
+    ctx.fillStyle = isWardens ? '#2dd4bf' : '#f43f5e';
+    ctx.fillRect(-bw/2, -s/2 - 12, bw * (this.hp / this.maxHp), bh);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1;
+    ctx.strokeRect(-bw/2, -s/2 - 12, bw, bh);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(Math.ceil(this.hp), 0, -s/2 - 16);
 
     ctx.restore();
   }

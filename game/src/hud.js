@@ -1,51 +1,110 @@
-import { CONFIG } from './config.js';
-
 export function updateHUD(state) {
   const status = document.getElementById('hud-status');
   if (status) {
     const wardens = state.units.filter(u => u.team === 0 && u.hp > 0).length;
     const husks = state.units.filter(u => u.team === 1 && u.hp > 0).length;
-    status.innerText = `TURN ${state.turn} - WARDENS ${wardens}/5 - HUSKS ${husks}/${state.initialHusks} - ${state.mapName}`;
+    status.innerText = `TURN ${state.turn} - WARDENS ${wardens}/5 - HUSKS ${husks}/${state.initialHusks || 6} - ${state.mapName || 'The Shallows'}`;
   }
 
   const container = document.getElementById('turn-order-container');
   if (container) {
     container.innerHTML = '';
-    const activeUnit = state.turnMgr.getActiveUnit();
-    state.turnMgr.order.forEach((u, i) => {
+    const activeUnit = state.turnMgr ? state.turnMgr.getActiveUnit() : null;
+    const order = state.turnMgr ? state.turnMgr.order : state.units;
+    order.forEach((u, i) => {
       const node = document.createElement('div');
-      node.className = `turn-node ${u.team === 1 ? 'enemy' : ''} ${u === activeUnit ? 'active' : ''} ${u.acted ? 'acted' : ''}`;
-      if (u === activeUnit) {
+      const isEnemy = u.team === 1;
+      const isActive = u === activeUnit;
+      const isActed = u.acted;
+
+      node.style.width = '26px';
+      node.style.height = '26px';
+      node.style.borderRadius = '4px';
+      node.style.backgroundColor = isEnemy ? '#991b1b' : '#0f766e';
+      node.style.border = isActive ? '2px solid #facc15' : (isEnemy ? '1px solid #f43f5e' : '1px solid #2dd4bf');
+      node.style.color = '#fff';
+      node.style.fontWeight = 'bold';
+      node.style.display = 'flex';
+      node.style.alignItems = 'center';
+      node.style.justifyContent = 'center';
+      node.style.fontSize = '12px';
+      node.style.position = 'relative';
+      node.style.opacity = isActed ? '0.4' : '1.0';
+
+      if (isActive) {
         const marker = document.createElement('div');
         marker.style.position = 'absolute';
-        marker.style.top = '-18px';
-        marker.style.fontSize = '9px';
+        marker.style.top = '-14px';
+        marker.style.fontSize = '8px';
+        marker.style.color = '#facc15';
+        marker.style.fontWeight = 'bold';
         marker.innerText = 'NOW';
         node.appendChild(marker);
       }
-      node.innerText = u.badge;
+      node.innerText = (u.badge || u.type || 'u')[0].toUpperCase();
+      node.title = `${u.name || u.type} (HP: ${u.hp})`;
       container.appendChild(node);
     });
   }
+
+  // Update active/selected unit card & terrain note in sidebar
+  const unitPanel = document.getElementById('unit-panel');
+  const unitContent = document.getElementById('unit-content');
+  const target = state.selectedUnit || (state.turnMgr ? state.turnMgr.getActiveUnit() : null);
+  
+  if (unitPanel && unitContent) {
+    if (target) {
+      unitPanel.style.display = 'block';
+      const maxHp = target.maxHp || (target.team === 0 ? 20 : 15);
+      const classDisplayName = (target.name || target.type || 'Unit').toUpperCase();
+      const teamName = target.team === 0 ? 'Warden' : 'Husk';
+      
+      // Determine terrain under unit
+      let terrainName = 'Plain';
+      if (state.map && state.map.data && state.map.data[target.y] && state.map.data[target.y][target.x] !== undefined) {
+        const tCode = state.map.data[target.y][target.x];
+        terrainName = ['Sea', 'Shallow', 'Plain', 'Forest (+cover)', 'Hill (+range)', 'Shrine (heal)', 'Rock'][tCode] || 'Plain';
+      }
+
+      unitContent.innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span style="font-weight:bold; color:#2dd4bf;">${classDisplayName}</span>
+          <span style="color:#94a3b8; font-size:11px;">[${teamName}]</span>
+        </div>
+        <div style="margin-bottom:4px;">HP: <span class="stat-val">${target.hp} / ${maxHp}</span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px; font-size:11px; margin-bottom:4px;">
+          <div>ATK: <span class="stat-val">${target.atk || target.dmg || 5}</span></div>
+          <div>DEF: <span class="stat-val">${target.def || 2}</span></div>
+          <div>MOV: <span class="stat-val">${target.mov || target.move || 4}</span></div>
+          <div>RNG: <span class="stat-val">${target.rng || target.range || 1}</span></div>
+        </div>
+        <div style="font-size:10px; color:#38bdf8;">Terrain: ${terrainName}</div>
+      `;
+    } else {
+      unitPanel.style.display = 'none';
+    }
+  }
 }
 
-export function updatePreview(preview) {
-  const panel = document.getElementById('preview-panel');
-  const content = document.getElementById('preview-content');
-  if (!preview) {
-    panel.style.display = 'none';
-    return;
+export function updatePreview(previewData) {
+  const previewPanel = document.getElementById('preview-panel');
+  const previewContent = document.getElementById('preview-content');
+  if (!previewPanel || !previewContent) return;
+
+  if (previewData) {
+    previewPanel.style.display = 'block';
+    const { attacker, defender, dmg, hit, notes } = previewData;
+    const defHpAfter = Math.max(0, defender.hp - dmg);
+    previewContent.innerHTML = `
+      <div style="font-weight:bold; color:#f87171; margin-bottom:3px;">${attacker.type.toUpperCase()} vs ${defender.type.toUpperCase()}</div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
+        <span>DMG: <span class="stat-val">${dmg}</span></span>
+        <span>HIT: <span class="stat-val">${hit}%</span></span>
+      </div>
+      <div style="margin-bottom:3px; font-size:10px; color:#94a3b8;">Terrain: ${notes || 'standard'}</div>
+      <div>Target HP: <span class="stat-val">${defender.hp}</span> ➔ <span style="color:#f43f5e; font-weight:bold;">${defHpAfter}</span></div>
+    `;
+  } else {
+    previewPanel.style.display = 'none';
   }
-  panel.style.display = 'block';
-  content.innerHTML = `
-    <div style="font-weight:bold; font-size:14px; margin-bottom:4px;">
-      ${preview.attacker.name} &rarr; ${preview.defender.name}
-    </div>
-    <div style="font-size: 13px;">
-      DMG: <span style="color:#facc15">${preview.dmg}</span> | 
-      HIT: <span style="color:#2dd4bf">${preview.hit}%</span>
-    </div>
-    ${preview.counter !== null ? `<div style="font-size: 13px; color:#f87171;">Counter: ${preview.counter}</div>` : ''}
-    <div style="font-size:11px; color:#a0aec0; margin-top:4px;">${preview.notes || ''}</div>
-  `;
 }
