@@ -1,5 +1,4 @@
 import { CONFIG } from './config.js';
-import { UNIT_TYPES } from './units.js';
 
 export function updateHUD(state) {
   const status = document.getElementById('hud-status');
@@ -9,7 +8,6 @@ export function updateHUD(state) {
     status.innerText = `TURN ${state.turn} - WARDENS ${wardens}/5 - HUSKS ${husks}/${state.initialHusks} - ${state.mapName}`;
   }
 
-  // Turn order bar
   const container = document.getElementById('turn-order-container');
   if (container) {
     container.innerHTML = '';
@@ -21,22 +19,14 @@ export function updateHUD(state) {
         const marker = document.createElement('div');
         marker.style.position = 'absolute';
         marker.style.top = '-18px';
-        marker.style.fontSize = '10px';
+        marker.style.fontSize = '9px';
         marker.innerText = 'NOW';
         node.appendChild(marker);
       }
-      node.innerText = u.type[0].toUpperCase();
+      node.innerText = u.badge;
       container.appendChild(node);
     });
   }
-}
-
-export function showBanner(text, duration = 2000) {
-  const banner = document.getElementById('banner');
-  if (!banner) return;
-  banner.innerText = text;
-  banner.classList.add('show');
-  setTimeout(() => banner.classList.remove('show'), duration);
 }
 
 export function updatePreview(preview) {
@@ -48,22 +38,14 @@ export function updatePreview(preview) {
   }
   panel.style.display = 'block';
   content.innerHTML = `
-    <div style="font-weight:bold; font-size:15px; margin-bottom:4px;">
+    <div style="font-weight:bold; font-size:14px; margin-bottom:4px;">
       ${preview.attacker.name} &rarr; ${preview.defender.name}
     </div>
-    <div style="display:flex; justify-content:space-between;">
-      <span>DMG:</span> <span style="color:#f1c40f">${preview.dmg}</span>
+    <div style="font-size: 13px;">
+      DMG: <span style="color:#facc15">${preview.dmg}</span> | 
+      HIT: <span style="color:#2dd4bf">${preview.hit}%</span>
     </div>
-    <div style="display:flex; justify-content:space-between;">
-      <span>HIT:</span> <span style="color:#5bc0be">${preview.hit}%</span>
-    </div>
-    ${preview.counter !== null ? `
-      <div style="display:flex; justify-content:space-between; border-top:1px solid #3a506b; margin-top:4px; padding-top:4px;">
-        <span>Counter:</span> <span style="color:#e74c3c">${preview.counter}</span>
-      </div>
-    ` : ''}
-    <div style="font-size:11px; color:#a0aec0; margin-top:6px;">
-      ${preview.notes || ''}
-    </div>
+    ${preview.counter !== null ? `<div style="font-size: 13px; color:#f87171;">Counter: ${preview.counter}</div>` : ''}
+    <div style="font-size:11px; color:#a0aec0; margin-top:4px;">${preview.notes || ''}</div>
   `;
 }
