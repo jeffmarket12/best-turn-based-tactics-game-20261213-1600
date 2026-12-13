@@ -10,17 +10,18 @@
     #main-content { display: flex; flex: 1; overflow: hidden; }
     #canvas-wrap { flex: 1; position: relative; background: #0b132b; display: flex; align-items: center; justify-content: center; }
     canvas { background: #111827; box-shadow: 0 8px 32px rgba(0,0,0,0.6); }
-    #sidebar { width: 340px; background: #1c2541; padding: 20px; border-left: 2px solid #3a506b; display: flex; flex-direction: column; gap: 15px; box-sizing: border-box; }
-    .panel { background: #0b132b; border: 1px solid #3a506b; padding: 12px; border-radius: 6px; }
-    h2 { margin: 0 0 8px 0; font-size: 18px; color: #2dd4bf; letter-spacing: 1px; }
-    .legend-item { font-size: 12px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
-    .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
-    button { padding: 10px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; background: #3a506b; color: #fff; transition: background 0.2s; }
+    #sidebar { width: 340px; background: #1c2541; padding: 14px; border-left: 2px solid #3a506b; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+    .panel { background: #0b132b; border: 1px solid #3a506b; padding: 10px; border-radius: 6px; }
+    h2 { margin: 0 0 6px 0; font-size: 15px; color: #2dd4bf; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+    .legend-item { font-size: 11px; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; color: #94a3b8; }
+    .legend-item span { color: #e2e8f0; font-weight: 500; }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+    .btn-group { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+    button { padding: 8px; cursor: pointer; border-radius: 4px; border: none; font-weight: bold; background: #3a506b; color: #fff; font-size: 12px; transition: background 0.2s; }
     button:hover { background: #2dd4bf; color: #0b132b; }
-    .btn-action { background: #f39c12; color: #0b132b; }
+    .btn-action { background: #f59e0b; color: #0b132b; }
     .btn-action:hover { background: #fbbf24; }
-    #preview-content, #unit-content { font-size: 13px; line-height: 1.5; }
-    .stat-label { color: #94a3b8; }
+    #preview-content, #unit-content { font-size: 11px; line-height: 1.4; }
     .stat-val { color: #facc15; font-weight: bold; }
   </style>
 </head>
@@ -29,29 +30,31 @@
     <div id="hud-bar">
       <div id="hud-status">TURN 1 - WARDENS 5/5 - HUSKS 6/6</div>
       <div id="turn-order-container" style="display:flex; gap:6px;"></div>
-      <div>OBJECTIVE: DEFEAT HUSKS</div>
+      <div>OBJ: DEFEAT ALL HUSKS</div>
     </div>
     <div id="main-content">
       <div id="canvas-wrap"><canvas id="gameCanvas"></canvas></div>
       <div id="sidebar">
         <div class="panel">
-          <h2>TIDEBOUND TACTICS</h2>
-          <div class="legend-item"><span style="color:#2dd4bf">CLASSES:</span> K (Knight), A (Arch), M (Mage), C (Cleric)</div>
-          <div class="legend-item"><span style="color:#f87171">HUSKS:</span> H (Husk), S (Spit), B (Brute), X (Storm)</div>
-          <div class="legend-item"><span style="color:#facc15">TERRAIN:</span> Forest (-15 Hit, +2 Def), Hill (+10 Hit, +1 Rng)</div>
+          <h2>🌊 TIDEBOUND TACTICS</h2>
+          <div style="font-size:10px; color:#94a3b8; margin-bottom:6px;">Tactical combat on the shifting tide.</div>
+          <div class="legend-item"><i class="swatch" style="background:#065f46;"></i><span>Forest:</span> +cover, -15% hit</div>
+          <div class="legend-item"><i class="swatch" style="background:#d97706;"></i><span>Hill:</span> +range, +10% hit</div>
+          <div class="legend-item"><i class="swatch" style="background:#0284c7;"></i><span>Water:</span> blocked / slowed</div>
+          <div class="legend-item"><i class="swatch" style="background:#0d9488;"></i><span>Shrine:</span> healing aura</div>
+          <div class="legend-item"><i class="swatch" style="background:#64748b;"></i><span>Rock:</span> obstacle</div>
         </div>
         <div class="panel" id="unit-panel" style="display:none;">
-          <h2>UNIT INFO</h2>
+          <h2>🛡️ ACTIVE UNIT</h2>
           <div id="unit-content"></div>
         </div>
         <div class="panel" id="preview-panel" style="display:none;">
-          <h2>COMBAT PREVIEW</h2>
+          <h2>⚔️ COMBAT PREVIEW</h2>
           <div id="preview-content"></div>
         </div>
         <div class="btn-group">
           <button id="btn-end-turn" class="btn-action">END TURN (E)</button>
           <button id="btn-wait">WAIT (W)</button>
-          <button id="btn-mute">MUTE (M)</button>
           <button id="btn-restart">RESTART</button>
         </div>
       </div>
