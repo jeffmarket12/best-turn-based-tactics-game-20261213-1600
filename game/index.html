@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tidebound Tactics</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0b132b;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+    #game-container {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+    #hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1c2541;
+      padding: 8px 16px;
+      border-bottom: 2px solid #3a506b;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+    #turn-order-container {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b132b;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #3a506b;
+    }
+    .turn-node {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid #5bc0be;
+      background: #1c2541;
+      color: #fff;
+    }
+    .turn-node.active {
+      border-color: #f39c12;
+      box-shadow: 0 0 6px #f39c12;
+    }
+    .turn-node.enemy {
+      border-color: #e91e63;
+    }
+    .turn-node.acted {
+      opacity: 0.4;
+    }
+    #main-content {
+      display: flex;
+      flex: 1;
+      position: relative;
+    }
+    #canvas-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b132b;
+      position: relative;
+    }
+    canvas {
+      background: #111827;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      cursor: crosshair;
+    }
+    #sidebar {
+      width: 300px;
+      background: #1c2541;
+      border-left: 2px solid #3a506b;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      box-sizing: border-box;
+      gap: 12px;
+    }
+    .panel-box {
+      background: #0b132b;
+      border: 1px solid #3a506b;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      color: #5bc0be;
+    }
+    .btn {
+      background: #3a506b;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover {
+      background: #5bc0be;
+      color: #0b132b;
+    }
+    .btn-action {
+      background: #f39c12;
+      color: #0b132b;
+    }
+    .btn-action:hover {
+      background: #f1c40f;
+    }
+    #banner {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      font-weight: bold;
+      color: #f39c12;
+      background: rgba(11, 19, 43, 0.85);
+      padding: 12px 32px;
+      border: 2px solid #5bc0be;
+      border-radius: 8px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 10;
+      letter-spacing: 2px;
+    }
+    #banner.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <div id="hud-bar">
+      <div id="hud-status">TURN 1 - WARDENS 5/5 - HUSKS 6/6</div>
+      <div id="turn-order-container"></div>
+      <div id="hud-objective">OBJECTIVE: Defeat all Husks</div>
+    </div>
+    <div id="main-content">
+      <div id="canvas-wrap">
+        <canvas id="gameCanvas" width="960" height="640"></canvas>
+        <div id="banner">YOUR TURN</div>
+      </div>
+      <div id="sidebar">
+        <div class="panel-box" id="unit-panel">
+          <h2>TIDEBOUND TACTICS</h2>
+          <p style="font-size: 13px; color: #a0aec0; margin: 4px 0;">Select a Warden to move or attack. Use Mute (M) for audio toggle.</p>
+        </div>
+        <div class="panel-box" id="preview-panel" style="display:none;">
+          <h2>COMBAT PREVIEW</h2>
+          <div id="preview-content" style="font-size: 13px; line-height: 1.4;"></div>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: auto;">
+          <button class="btn btn-action" id="btn-end-turn" style="flex:1;">END TURN (E)</button>
+          <button class="btn" id="btn-wait" style="flex:1;">WAIT (W)</button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn" id="btn-mute" style="flex:1;">MUTE (M)</button>
+          <button class="btn" id="btn-restart" style="flex:1;">RESTART</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
