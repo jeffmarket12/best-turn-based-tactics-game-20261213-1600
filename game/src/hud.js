@@ -84,6 +84,37 @@ export function updateHUD(state) {
       unitPanel.style.display = 'none';
     }
   }
+
+  // Compact CONTROLS box & ROSTER / objective line in sidebar empty gap
+  let extraPanel = document.getElementById('controls-roster-panel');
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar && !extraPanel) {
+    extraPanel = document.createElement('div');
+    extraPanel.id = 'controls-roster-panel';
+    extraPanel.className = 'panel';
+    const btnGroup = sidebar.querySelector('.btn-group');
+    if (btnGroup) {
+      sidebar.insertBefore(extraPanel, btnGroup);
+    } else {
+      sidebar.appendChild(extraPanel);
+    }
+  }
+  if (extraPanel) {
+    const wardens = state.units.filter(u => u.team === 0 && u.hp > 0).length;
+    const husks = state.units.filter(u => u.team === 1 && u.hp > 0).length;
+    extraPanel.innerHTML = `
+      <h2 style="font-size:13px; margin-bottom:4px; color:#38bdf8;">🕹️ CONTROLS & ROSTER</h2>
+      <div style="font-size:10px; color:#94a3b8; line-height:1.3; margin-bottom:6px;">
+        <div>• Click unit: select</div>
+        <div>• Blue tiles = Move</div>
+        <div>• Orange tiles = Attack</div>
+        <div>• Press <span class="stat-val">E</span> = End Turn</div>
+      </div>
+      <div style="font-size:10px; border-top:1px solid #3a506b; margin-top:4px; padding-top:4px;">
+        <span style="color:#2dd4bf;">Wardens:</span> <span class="stat-val">${wardens}/5</span> | <span style="color:#f43f5e;">Husks:</span> <span class="stat-val">${husks}</span>
+      </div>
+    `;
+  }
 }
 
 export function updatePreview(previewData) {

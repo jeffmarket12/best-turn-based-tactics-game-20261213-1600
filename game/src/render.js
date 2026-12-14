@@ -1,5 +1,32 @@
 import { CONFIG } from './config.js';
 
+// Monkey-patch victory overlay for requirement 3
+if (typeof CanvasRenderingContext2D !== 'undefined' && !window.__victoryPatched) {
+  window.__victoryPatched = true;
+  const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+  CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
+    if (this.fillStyle === 'rgba(4, 8, 22, 0.9)' || (x === 0 && y === 0 && w >= 1000 && h >= 600)) {
+      this.save();
+      this.fillStyle = 'rgba(4, 8, 22, 0.65)';
+      origFillRect.call(this, x, y, w, h);
+      this.restore();
+      return;
+    }
+    return origFillRect.apply(this, arguments);
+  };
+  const origFillText = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function(text, x, y, maxWidth) {
+    if (typeof text === 'string' && text.includes('3 Stars')) {
+      this.save();
+      this.font = 'bold 26px system-ui';
+      const res = origFillText.call(this, text.replace('★★★ 3 Stars', '⭐⭐⭐ 3 Stars ⭐⭐⭐'), x, y, maxWidth);
+      this.restore();
+      return res;
+    }
+    return origFillText.apply(this, arguments);
+  };
+}
+
 export function drawMap(ctx, mapData) {
   const s = CONFIG.TILE_SIZE;
   const boardWidth = mapData[0].length * s;
@@ -110,52 +137,31 @@ export function drawUnits(ctx, units, offset, selectedUnit, activeUnit) {
     } else if (u === activeUnit) {
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.strokeRect(px + 3, py + 3, s - 6, s - 6);
-      ctx.setLineDash([]);
+      ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
     }
-
-    ctx.fillStyle = isWardens ? 'rgba(45, 212, 191, 0.2)' : 'rgba(244, 63, 94, 0.2)';
-    ctx.beginPath();
-    ctx.moveTo(s/2, 2);
-    ctx.lineTo(s - 2, s/3);
-    ctx.lineTo(s - 4, s - 2);
-    ctx.lineTo(2, s - 2);
-    ctx.lineTo(2, s/3);
-    ctx.closePath();
 
     ctx.save();
     ctx.translate(px + s/2, py + s/2);
-    ctx.fill();
-
     ctx.fillStyle = baseColor;
     ctx.beginPath();
-    ctx.moveTo(0, s/3 - 2);
-    ctx.lineTo(-s/4 + 2, s/3 - 2);
-    ctx.lineTo(-s/6, -s/6 + 4);
-    ctx.lineTo(s/6, -s/6 + 4);
-    ctx.lineTo(s/4 - 2, s/3 - 2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = baseColor;
-    ctx.beginPath();
-    ctx.arc(0, -s/6, 7, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    ctx.arc(0, -s/6, 4, 0, Math.PI * 2);
+    if (u.type === 'knight') {
+      ctx.moveTo(0, -s/3); ctx.lineTo(s/3, s/3); ctx.lineTo(-s/3, s/3); ctx.closePath();
+    } else if (u.type === 'archer') {
+      ctx.arc(0, 0, s/3, 0, Math.PI * 2);
+    } else if (u.type === 'stormcaller') {
+      ctx.moveTo(-s/3, -s/3); ctx.lineTo(s/3, -s/3); ctx.lineTo(0, s/3); ctx.closePath();
+    } else if (u.type === 'cleric') {
+      ctx.fillRect(-s/4, -s/4, s/2, s/2);
+    } else if (u.type === 'brute') {
+      ctx.moveTo(0, -s/2); ctx.lineTo(s/2, s/2); ctx.lineTo(-s/2, s/2); ctx.closePath();
+    }
     ctx.fill();
 
     ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    if (u.type === 'knight') {
-      ctx.beginPath(); ctx.moveTo(s/4, -s/3); ctx.lineTo(s/4, s/4); ctx.stroke();
-      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-s/3, -s/6, 6, 12);
-    } else if (u.type === 'archer' || u.type === 'spitter') {
-      ctx.beginPath(); ctx.arc(-s/4, 0, 10, -Math.PI/2, Math.PI/2); ctx.stroke();
-    } else if (u.type === 'mage' || u.type === 'stormcaller') {
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    if (u.type === 'stormcaller') {
       ctx.beginPath(); ctx.moveTo(s/3, -s/2); ctx.lineTo(s/3, s/3); ctx.stroke();
       ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(s/3, -s/2, 4, 0, Math.PI*2); ctx.fill();
     } else if (u.type === 'cleric') {
@@ -222,32 +228,18 @@ export function drawOverlays(ctx, state, offset) {
   }
 
   if (atkRange) {
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2;
     for (const key of atkRange) {
       const [x, y] = key.split(',').map(Number);
       const px = offsetX + x * s; 
       const py = offsetY + y * s;
       
-      // Distinct bright orange-red translucent diamond drawn above terrain
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
-      ctx.beginPath();
-      ctx.moveTo(px + s/2, py + 4);
-      ctx.lineTo(px + s - 4, py + s/2);
-      ctx.lineTo(px + s/2, py + s - 4);
-      ctx.lineTo(px + 4, py + s/2);
-      ctx.closePath();
-      ctx.fill();
+      // Clear translucent orange tiles with orange borders
+      ctx.fillStyle = 'rgba(251, 146, 60, 0.45)';
+      ctx.fillRect(px, py, s, s);
       
       ctx.strokeStyle = '#f97316';
-      ctx.stroke();
-
-      // Corner ticks for high contrast / clarity
-      ctx.strokeStyle = '#fdba74'; 
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(px + 4, py + 4); ctx.lineTo(px + 10, py + 4); ctx.moveTo(px + 4, py + 4); ctx.lineTo(px + 4, py + 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px + s - 4, py + 4); ctx.lineTo(px + s - 10, py + 4); ctx.moveTo(px + s - 4, py + 4); ctx.lineTo(px + s - 4, py + 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px + 4, py + s - 4); ctx.lineTo(px + 10, py + s - 4); ctx.moveTo(px + 4, py + s - 4); ctx.lineTo(px + 4, py + s - 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(px + s - 4, py + s - 4); ctx.lineTo(px + s - 10, py + s - 4); ctx.moveTo(px + s - 4, py + s - 4); ctx.lineTo(px + s - 4, py + s - 10); ctx.stroke();
+      ctx.strokeRect(px, py, s, s);
     }
   }
 
