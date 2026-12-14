@@ -97,12 +97,16 @@ export function drawUnits(ctx, units, offset, selectedUnit, activeUnit) {
 
     const isWardens = u.team === 0;
     const baseColor = isWardens ? '#2dd4bf' : '#f43f5e';
-    const darkColor = isWardens ? '#0f766e' : '#991b1b';
 
     if (u === selectedUnit) {
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 3;
       ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px + s/2, py + s/2, s * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (u === activeUnit) {
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
@@ -111,14 +115,13 @@ export function drawUnits(ctx, units, offset, selectedUnit, activeUnit) {
       ctx.setLineDash([]);
     }
 
-    ctx.fillStyle = darkColor;
+    ctx.fillStyle = isWardens ? 'rgba(45, 212, 191, 0.2)' : 'rgba(244, 63, 94, 0.2)';
     ctx.beginPath();
-    ctx.moveTo(0, s/3);
-    ctx.lineTo(-s/3, s/3);
-    ctx.lineTo(-s/4, -s/6);
-    ctx.lineTo(0, -s/3 - 4);
-    ctx.lineTo(s/4, -s/6);
-    ctx.lineTo(s/3, s/3);
+    ctx.moveTo(s/2, 2);
+    ctx.lineTo(s - 2, s/3);
+    ctx.lineTo(s - 4, s - 2);
+    ctx.lineTo(2, s - 2);
+    ctx.lineTo(2, s/3);
     ctx.closePath();
 
     ctx.save();
@@ -219,12 +222,32 @@ export function drawOverlays(ctx, state, offset) {
   }
 
   if (atkRange) {
-    ctx.fillStyle = CONFIG.PALETTE.attackOverlay;
+    ctx.lineWidth = 3;
     for (const key of atkRange) {
       const [x, y] = key.split(',').map(Number);
-      const px = offsetX + x * s; const py = offsetY + y * s;
-      ctx.fillRect(px, py, s, s);
-      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2; ctx.strokeRect(px, py, s, s);
+      const px = offsetX + x * s; 
+      const py = offsetY + y * s;
+      
+      // Distinct bright orange-red translucent diamond drawn above terrain
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(px + s/2, py + 4);
+      ctx.lineTo(px + s - 4, py + s/2);
+      ctx.lineTo(px + s/2, py + s - 4);
+      ctx.lineTo(px + 4, py + s/2);
+      ctx.closePath();
+      ctx.fill();
+      
+      ctx.strokeStyle = '#f97316';
+      ctx.stroke();
+
+      // Corner ticks for high contrast / clarity
+      ctx.strokeStyle = '#fdba74'; 
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px + 4, py + 4); ctx.lineTo(px + 10, py + 4); ctx.moveTo(px + 4, py + 4); ctx.lineTo(px + 4, py + 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + s - 4, py + 4); ctx.lineTo(px + s - 10, py + 4); ctx.moveTo(px + s - 4, py + 4); ctx.lineTo(px + s - 4, py + 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 4, py + s - 4); ctx.lineTo(px + 10, py + s - 4); ctx.moveTo(px + 4, py + s - 4); ctx.lineTo(px + 4, py + s - 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + s - 4, py + s - 4); ctx.lineTo(px + s - 10, py + s - 4); ctx.moveTo(px + s - 4, py + s - 4); ctx.lineTo(px + s - 4, py + s - 10); ctx.stroke();
     }
   }
 
@@ -239,7 +262,7 @@ export function drawOverlays(ctx, state, offset) {
       const by = offsetY + brute.y * s + s/2;
 
       ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
       ctx.setLineDash([]);
@@ -247,8 +270,8 @@ export function drawOverlays(ctx, state, offset) {
       const bpx = offsetX + brute.x * s;
       const bpy = offsetY + brute.y * s;
       ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 3;
-      const cornerLen = 10;
+      ctx.lineWidth = 4;
+      const cornerLen = 12;
       ctx.beginPath(); ctx.moveTo(bpx, bpy + cornerLen); ctx.lineTo(bpx, bpy); ctx.lineTo(bpx + cornerLen, bpy); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bpx + s - cornerLen, bpy); ctx.lineTo(bpx + s, bpy); ctx.lineTo(bpx + s, bpy + cornerLen); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(bpx, bpy + s - cornerLen); ctx.lineTo(bpx, bpy + s); ctx.lineTo(bpx + cornerLen, bpy + s); ctx.stroke();

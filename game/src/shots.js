@@ -19,6 +19,13 @@ export function stageShot(game, shot, seed) {
     const brute = game.units.find(u => u.type === 'brute');
     game.selectedUnit = archer;
     game.cursor = { x: brute.x, y: brute.y };
+    // Filter to range 2-3 for archer attack screenshot
+    const fullRange = getAttackRange(archer, game.map.data);
+    game.atkRange = fullRange.filter(k => {
+      const [x, y] = k.split(',').map(Number);
+      const dist = Math.abs(x - archer.x) + Math.abs(y - archer.y);
+      return dist >= 2 && dist <= 3;
+    });
     const preview = getPreview(archer, brute, game.map.data);
     updatePreview({ ...preview, attacker: archer, defender: brute, notes: 'hill +10%' });
     game.floaters.push({ x: brute.x, y: brute.y, text: '-6', color: '#e74c3c', life: 100 });
@@ -28,7 +35,6 @@ export function stageShot(game, shot, seed) {
     game.checkVictory();
   }
   
-  // Paint twice to ensure canvas is ready
   game.draw();
   setTimeout(() => {
     game.draw();
